@@ -1,1 +1,6 @@
 pip install flask flask-sqlalchemy python-dotenv
+
+flask --app app run --debug
+
+python -m pip install pymysql
+

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Zaposleni{% endblock %}
+
+{% block content %}
+<h1>Zaposleni</h1>
+<table border="1" cellpadding="6">
+    <thead>
+        <tr>
+            <th>Šifra</th>
+            <th>Ime i prezime</th>
+            <th>Email</th>
+            <th>Radno mesto</th>
+            <th>Uloga</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for z in zaposleni %}
+        <tr>
+            <td>{{ z.sifra_zaposlenog }}</td>
+            <td>{{ z.ime }} {{ z.prezime }}</td>
+            <td>{{ z.email }}</td>
+            <td>
+                {% if z.radno_mesto %}
+                    {{ z.radno_mesto }}
+                {% else %}
+                    Nije navedeno
+                {% endif %}
+            </td>
+            <td>{{ z.uloga }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5">Trenutno nema zaposlenih.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

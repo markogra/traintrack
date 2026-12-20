@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="sr">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}TrainTrack{% endblock %}</title>
+</head>
+<body>
+    <header>
+        <h1>TrainTrack</h1>
+    </header>
+    <nav>
+        <a href="{{ url_for('pocetna') }}">Početna</a> |
+        <a href="{{ url_for('zaposleni') }}">Zaposleni</a>
+    </nav>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
