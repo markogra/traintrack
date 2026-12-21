@@ -1,22 +1,36 @@
-<nav>
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TrainTrack{% endblock %}</title>
+</head>
+<body>
 
-    <a href="{{ url_for('pocetna') }}">Početna</a>
+    <nav>
+        <a href="{{ url_for('pocetna') }}">Početna</a>
 
-    {% if current_user.is_authenticated %}
+        {% if current_user.is_authenticated %}
 
-        {% if current_user.uloga == "hr" %}
-            | <a href="{{ url_for('hr_dashboard') }}">HR panel</a>
-            | <a href="{{ url_for('zaposleni') }}">Zaposleni</a>
+            {% if current_user.uloga == "hr" %}
+                | <a href="{{ url_for('hr_dashboard') }}">HR panel</a>
+                | <a href="{{ url_for('zaposleni') }}">Zaposleni</a>
+            {% else %}
+                | <a href="{{ url_for('zaposleni_dashboard') }}">Moj profil</a>
+            {% endif %}
+
+            | <a href="{{ url_for('logout') }}">Odjava</a>
+
         {% else %}
-            | <a href="{{ url_for('zaposleni_dashboard') }}">Moj profil</a>
+            | <a href="{{ url_for('login') }}">Prijava</a>
         {% endif %}
+    </nav>
 
-        | <a href="{{ url_for('logout') }}">Odjava</a>
+    <hr>
 
-    {% else %}
+    <main>
+        {% block content %}{% endblock %}
+    </main>
 
-        | <a href="{{ url_for('login') }}">Prijava</a>
-
-    {% endif %}
-
-</nav>
+</body>
+</html>
