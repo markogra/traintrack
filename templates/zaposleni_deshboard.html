@@ -1,0 +1,14 @@
+
+{% extends "base.html" %}
+
+{% block title %}Moj profil{% endblock %}
+
+{% block content %}
+
+<h1>Moj profil</h1>
+
+<p>Dobrodošli, {{ current_user.ime }}!</p>
+
+<p>Ovde možete pregledati svoje obuke i napredak.</p>
+
+{% endblock %}

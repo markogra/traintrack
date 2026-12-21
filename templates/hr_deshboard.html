@@ -1,0 +1,16 @@
+
+{% extends "base.html" %}
+
+{% block title %}HR Dashboard{% endblock %}
+
+{% block content %}
+
+<h1>HR Dashboard</h1>
+
+<p>Dobrodošli, {{ current_user.ime }}!</p>
+
+<p>Ovde HR upravlja obukama i zaposlenima.</p>
+
+<a href="{{ url_for('zaposleni') }}">Pregled zaposlenih</a>
+
+{% endblock %}

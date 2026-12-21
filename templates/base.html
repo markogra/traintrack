@@ -1,19 +1,22 @@
-<!doctype html>
-<html lang="sr">
-<head>
-    <meta charset="utf-8">
-    <title>{% block title %}TrainTrack{% endblock %}</title>
-</head>
-<body>
-    <header>
-        <h1>TrainTrack</h1>
-    </header>
-    <nav>
-        <a href="{{ url_for('pocetna') }}">Početna</a> |
-        <a href="{{ url_for('zaposleni') }}">Zaposleni</a>
-    </nav>
-    <main>
-        {% block content %}{% endblock %}
-    </main>
-</body>
-</html>
+<nav>
+
+    <a href="{{ url_for('pocetna') }}">Početna</a>
+
+    {% if current_user.is_authenticated %}
+
+        {% if current_user.uloga == "hr" %}
+            | <a href="{{ url_for('hr_dashboard') }}">HR panel</a>
+            | <a href="{{ url_for('zaposleni') }}">Zaposleni</a>
+        {% else %}
+            | <a href="{{ url_for('zaposleni_dashboard') }}">Moj profil</a>
+        {% endif %}
+
+        | <a href="{{ url_for('logout') }}">Odjava</a>
+
+    {% else %}
+
+        | <a href="{{ url_for('login') }}">Prijava</a>
+
+    {% endif %}
+
+</nav>

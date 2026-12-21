@@ -1,9 +1,12 @@
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import UserMixin
+
+
 
 db = SQLAlchemy()
 
 
-class Zaposleni(db.Model):
+class Zaposleni(UserMixin, db.Model):
     __tablename__ = "zaposleni"
 
     sifra_zaposlenog = db.Column(db.Integer, primary_key=True)
@@ -15,6 +18,8 @@ class Zaposleni(db.Model):
     radno_mesto = db.Column(db.String(100), nullable=True)
     uloga = db.Column(db.String(20), nullable=False)
 
+    def get_id(self):
+        return str(self.sifra_zaposlenog)
 
 class Obuka(db.Model):
     __tablename__ = "obuke"
