@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Detalji obuke | TrainTrack{% endblock %}
+
+{% block content %}
+
+<h1>{{ obuka.naziv_obuke }}</h1>
+
+<p><strong>Opis:</strong> {{ obuka.opis or "-" }}</p>
+<p><strong>Tip:</strong> {{ obuka.tip_obuke or "-" }}</p>
+<p><strong>Prolazni procenat:</strong> {{ obuka.prolazni_procenat }}%</p>
+
+<hr>
+
+<h2>Materijali za obuku</h2>
+
+{% if obuka.materijali %}
+    {% for materijal in obuka.materijali %}
+        <p>{{ materijal.naziv_materijala }}</p>
+    {% endfor %}
+{% else %}
+    <p>Još nema dodatih materijala.</p>
+{% endif %}
+
+<hr>
+
+<h2>Pitanja za obuku</h2>
+
+{% if obuka.pitanja %}
+    {% for pitanje in obuka.pitanja %}
+        <p>{{ pitanje.tekst_pitanja }}</p>
+    {% endfor %}
+{% else %}
+    <p>Još nema dodatih pitanja.</p>
+{% endif %}
+
+{% endblock %}

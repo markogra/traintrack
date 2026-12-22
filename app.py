@@ -10,7 +10,9 @@ from flask_login import (
     current_user
 )
 
-from models import db, Zaposleni
+from models import db, Zaposleni, Obuka
+
+
 
 
 app = Flask(__name__)
@@ -215,6 +217,32 @@ def zaposleni_dashboard():
 
     return render_template("zaposleni_dashboard.html")
 
+
+@app.route("/obuke")
+@login_required
+def obuke():
+
+  if current_user.uloga != "hr":
+      return "Nemate dozvolu za pristup ovoj stranici.", 403
+
+  sve_obuke = db.session.scalars(
+      db.select(Obuka).order_by(Obuka.sifra_obuke.desc())
+  ).all()
+
+  return render_template("obuke.html", obuke=sve_obuke)
+
+@app.route("/obuke/<int:sifra_obuke>")
+@login_required
+def detalji_obuke(sifra_obuke):
+    if current_user.uloga != "hr":
+        return "Nemate dozvolu za pristup ovoj stranici.", 403
+
+    obuka = db.session.get(Obuka, sifra_obuke)
+
+    if obuka is None:
+        return "Obuka nije pronađena.", 404
+
+    return render_template("detalji_obuke.html", obuka=obuka)
 
 if __name__ == "__main__":
     app.run(debug=True)

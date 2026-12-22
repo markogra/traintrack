@@ -30,6 +30,8 @@ class Obuka(db.Model):
     tip_obuke = db.Column(db.String(50), nullable=True)
     prolazni_procenat = db.Column(db.Integer, nullable=False)
 
+    materijali = db.relationship("Materijal", backref="obuka")
+    pitanja = db.relationship("Pitanje", backref="obuka")
 
 class Materijal(db.Model):
     __tablename__ = "materijali"
@@ -38,8 +40,7 @@ class Materijal(db.Model):
     sifra_obuke = db.Column(db.Integer, db.ForeignKey("obuke.sifra_obuke"), nullable=False)
     naziv_materijala = db.Column(db.String(150), nullable=False)
     tip_materijala = db.Column(db.String(30), nullable=True)
-    s3_bucket = db.Column(db.String(100), nullable=True)
-    s3_kljuc = db.Column(db.String(300), nullable=True)
+    putanja_fajla = db.Column(db.String(300), nullable=False)
 
 
 class Pitanje(db.Model):
@@ -50,6 +51,7 @@ class Pitanje(db.Model):
     tekst_pitanja = db.Column(db.String(500), nullable=False)
     bodovi = db.Column(db.Integer, nullable=False)
 
+    ponudjeni_odgovori = db.relationship("PonudjeniOdgovor", backref="pitanje")
 
 class PonudjeniOdgovor(db.Model):
     __tablename__ = "ponudjeni_odgovori"
