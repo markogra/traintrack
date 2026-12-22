@@ -1,7 +1,7 @@
 
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, flash
 from sqlalchemy import URL
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 from flask_login import (
     LoginManager,
     login_user,
@@ -70,6 +70,86 @@ def zaposleni():
     svi_zaposleni = db.session.scalars(upit).all()
 
     return render_template("zaposleni.html", zaposleni=svi_zaposleni)
+
+
+@app.route("/zaposleni/dodaj", methods=["POST"])
+@login_required
+def dodaj_zaposlenog():
+  if current_user.uloga != "hr":
+    return "Nemate dozvolu za pristup ovoj stranici"
+
+
+  ime = request.form.get("ime", "").strip()
+  prezime = request.form.get("prezime", "").strip()
+  email = request.form.get("email", "").strip()
+  korisnicko_ime = request.form.get("korisnicko_ime", "").strip()
+  lozinka = request.form.get("lozinka", "")
+  radno_mesto = request.form.get("radno_mesto", "").strip()
+
+  if not all([ime, prezime, email, korisnicko_ime, lozinka]):
+      flash("Popunite sva obavezna polja.")
+      return redirect(url_for("zaposleni"))
+
+  if len(korisnicko_ime) < 4 or len(lozinka) < 8:
+      flash("Korisničko ime mora imati najmanje 4, a lozinka 8 karaktera.")
+      return redirect(url_for("zaposleni"))
+
+  postojeci = db.session.execute(
+      db.select(Zaposleni).where(
+          (Zaposleni.korisnicko_ime == korisnicko_ime) |
+          (Zaposleni.email == email)
+      )
+  ).scalar_one_or_none()
+
+  if postojeci:
+      flash("Korisničko ime ili email već postoje.")
+      return redirect(url_for("zaposleni"))
+
+  novi_zaposleni = Zaposleni(
+      ime=ime,
+      prezime=prezime,
+      email=email,
+      korisnicko_ime=korisnicko_ime,
+      lozinka_hash=generate_password_hash(lozinka),
+      radno_mesto=radno_mesto,
+      uloga="zaposleni"
+  )
+
+  db.session.add(novi_zaposleni)
+  db.session.commit()
+
+  flash("Zaposleni je uspešno dodat!")
+
+  return redirect(url_for("zaposleni"))
+
+  # BRISANJE ZAPOSLENOG
+@app.route("/zaposleni/obrisi/<int:id>", methods=["POST"])
+@login_required
+def obrisi_zaposlenog(id):
+
+  if current_user.uloga != "hr":
+      return "Nemate dozvolu za pristup ovoj stranici.", 403
+
+  zaposleni = db.session.get(Zaposleni, id)
+
+  if zaposleni is None:
+      flash("Zaposleni nije pronađen.")
+      return redirect(url_for("zaposleni"))
+
+  if zaposleni.sifra_zaposlenog == current_user.sifra_zaposlenog:
+      flash("Ne možete obrisati sopstveni nalog.")
+      return redirect(url_for("zaposleni"))
+
+  if zaposleni.uloga != "zaposleni":
+      flash("Možete brisati samo naloge zaposlenih.")
+      return redirect(url_for("zaposleni"))
+
+  db.session.delete(zaposleni)
+  db.session.commit()
+
+  flash("Zaposleni je uspešno obrisan.")
+
+  return redirect(url_for("zaposleni"))
 
 
 # LOGIN
