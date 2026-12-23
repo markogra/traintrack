@@ -1,0 +1,56 @@
+
+{% extends "base.html" %}
+
+{% block title %}Sertifikat o završenoj obuci{% endblock %}
+
+{% block content %}
+
+<div class="certificate-page">
+
+    <div class="certificate">
+
+        <p class="certificate-company">TRAINTRACK</p>
+
+        <h1>SERTIFIKAT</h1>
+
+        <h2>O USPEŠNO ZAVRŠENOJ OBUCI</h2>
+
+        <p class="certificate-text">
+            Ovim se potvrđuje da je zaposleni
+        </p>
+
+        <h2>{{ current_user.ime }} {{ current_user.prezime }}</h2>
+
+        <p class="certificate-text">
+            uspešno završio/la obuku:
+        </p>
+
+        <h2>{{ obuka.naziv_obuke }}</h2>
+
+        <p>
+            Ostvareni rezultat: <strong>{{ dodela.procenat }}%</strong>
+        </p>
+
+        <p>
+            Datum završetka:
+            <strong>{{ dodela.datum_zavrsetka.strftime('%d.%m.%Y.') }}</strong>
+        </p>
+
+        <p>
+            Broj sertifikata:
+            <strong>{{ dodela.broj_sertifikata }}</strong>
+        </p>
+
+        <div class="certificate-footer">
+            TrainTrack sistem za upravljanje obukama
+        </div>
+
+        <button onclick="window.print()" class="print-button">
+            Štampaj sertifikat
+        </button>
+
+    </div>
+
+</div>
+
+{% endblock %}

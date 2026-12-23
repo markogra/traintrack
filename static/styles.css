@@ -607,3 +607,581 @@ body {
         flex-basis: 100%;
     }
 }
+
+/* Forma za dodelu obuke */
+
+.assignment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-width: 600px;
+    margin-top: 25px;
+}
+
+.assignment-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.assignment-field label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.assignment-field select,
+.assignment-field input {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #dbe2ea;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #334155;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.assignment-field select:focus,
+.assignment-field input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.assignment-field select {
+    cursor: pointer;
+}
+
+.assign-training-button {
+    align-self: flex-start;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    background-color: #2563eb;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.assign-training-button:hover {
+    background-color: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.assign-training-button:active {
+    transform: translateY(0);
+}
+
+
+/* EMPLOYEE DASHBOARD */
+
+
+/* EMPLOYEE DASHBOARD */
+
+.employee-dashboard {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 25px;
+}
+
+/* HEADER */
+
+.employee-header {
+    margin-bottom: 35px;
+}
+
+.employee-header h1 {
+    color: #1e293b;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.employee-header p {
+    color: #64748b;
+    font-size: 16px;
+}
+
+/* SECTIONS */
+
+.employee-section {
+    margin-bottom: 40px;
+}
+
+.employee-section h2 {
+    color: #1e293b;
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+/* PERSONAL INFO TABLE */
+
+.employee-info-table {
+    width: 100%;
+    max-width: 700px;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.employee-info-table th,
+.employee-info-table td {
+    padding: 15px 20px;
+    text-align: left;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 14px;
+}
+
+.employee-info-table th {
+    width: 40%;
+    color: #475569;
+    background: #f8fafc;
+    font-weight: 600;
+}
+
+.employee-info-table td {
+    color: #334155;
+}
+
+.employee-info-table tr:last-child th,
+.employee-info-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* TRAINING TABLE */
+
+.employee-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.employee-training-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.employee-training-table thead {
+    background: #f1f5f9;
+}
+
+.employee-training-table th {
+    padding: 16px;
+    text-align: left;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.employee-training-table td {
+    padding: 16px;
+    border-top: 1px solid #edf0f4;
+    color: #334155;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.employee-training-table tbody tr {
+    transition: background 0.2s;
+}
+
+.employee-training-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.training-name {
+    font-weight: 600;
+    color: #1e293b !important;
+}
+
+.training-percentage {
+    font-weight: 600;
+}
+
+/* STATUS BADGES */
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-assigned {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.status-progress {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.status-completed {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+/* OPEN TRAINING BUTTON */
+
+.open-training-button {
+    display: inline-block;
+    padding: 9px 14px;
+    background: #2563eb;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.open-training-button:hover {
+    background: #1d4ed8;
+}
+
+.completed-text {
+    color: #15803d;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+/* EMPTY MESSAGE */
+
+.empty-training-message {
+    padding: 35px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.empty-training-message h3 {
+    color: #334155;
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.empty-training-message p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .employee-dashboard {
+        padding: 0 12px;
+        margin-top: 25px;
+    }
+
+    .employee-header h1 {
+        font-size: 25px;
+    }
+
+    .employee-info-table th,
+    .employee-info-table td {
+        padding: 12px;
+        font-size: 13px;
+    }
+
+    .employee-training-table th,
+    .employee-training-table td {
+        padding: 12px;
+    }
+}
+
+/* MOJA OBUKA */
+
+.my-training-page {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.training-info, .training-material, .training-test {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.training-info {
+    border-left: 5px solid #f4c542;
+}
+
+.training-info h1 {
+    color: #1e293b;
+    margin-bottom: 15px;
+}
+
+.training-description {
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.training-meta {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.training-meta div {
+    flex: 1;
+    min-width: 150px;
+    background: #f8fafc;
+    padding: 12px;
+    border-radius: 7px;
+}
+
+.training-meta span {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.training-meta strong {
+    color: #1e293b;
+}
+
+.training-materials-section h2,
+.training-test h2 {
+    color: #1e293b;
+    margin-bottom: 15px;
+}
+
+.training-material h3 {
+    color: #334155;
+}
+
+.training-material a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.training-material video {
+    max-width: 100%;
+    border-radius: 8px;
+}
+
+.training-test {
+    background: #fffbeb;
+    border-color: #f4d36b;
+}
+
+.training-test button {
+    background: #f4c542;
+    color: #1e293b;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.training-test button:hover {
+    background: #eab308;
+}
+
+.back-link {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+
+.test-page {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.test-header {
+    margin-bottom: 30px;
+}
+
+.test-header h1 {
+    color: #1e293b;
+    margin-bottom: 10px;
+}
+
+.test-header p {
+    color: #64748b;
+}
+
+.test-question {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid #f4c542;
+    border-radius: 10px;
+}
+
+.test-question h3 {
+    color: #1e293b;
+    margin: 0 0 10px;
+}
+
+.question-points {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.answer-options {
+    margin-top: 20px;
+}
+
+.answer-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    margin-bottom: 8px;
+    background: #f8fafc;
+    border-radius: 7px;
+    cursor: pointer;
+    color: #334155;
+}
+
+.answer-option:hover {
+    background: #eff6ff;
+}
+
+.answer-option input {
+    accent-color: #2563eb;
+}
+
+.submit-test-button {
+    background: #f4c542;
+    color: #1e293b;
+    padding: 13px 25px;
+    border: none;
+    border-radius: 7px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.submit-test-button:hover {
+    background: #eab308;
+}
+
+.empty-test {
+    padding: 25px;
+    background: white;
+    border-radius: 10px;
+    color: #64748b;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 25px;
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.quiz-timer {
+    position: sticky;
+    top: 10px;
+    z-index: 10;
+    background: #1e293b;
+    color: white;
+    padding: 15px;
+    margin-bottom: 25px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 18px;
+}
+
+.quiz-timer strong {
+    color: #f4c542;
+    font-size: 24px;
+    margin-left: 8px;
+}
+
+.certificate-page {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.certificate {
+    background: white;
+    border: 8px double #d4af37;
+    padding: 50px 30px;
+    text-align: center;
+    border-radius: 8px;
+}
+
+.certificate-company {
+    font-weight: bold;
+    letter-spacing: 5px;
+    color: #64748b;
+}
+
+.certificate h1 {
+    font-size: 42px;
+    color: #b8860b;
+}
+
+.certificate h2 {
+    color: #1e293b;
+    margin: 20px 0;
+}
+
+.certificate-text {
+    color: #64748b;
+    margin-top: 25px;
+}
+
+.certificate-footer {
+    margin-top: 40px;
+    color: #64748b;
+}
+
+.certificate-button {
+    display: inline-block;
+    background: #d4af37;
+    color: #1e293b;
+    padding: 10px 15px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.print-button {
+    margin-top: 30px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #1e293b;
+    color: white;
+    cursor: pointer;
+}
+
+@media print {
+    nav, .print-button {
+        display: none;
+    }
+
+    .certificate-page {
+        margin: 0;
+        padding: 0;
+    }
+}
+
+

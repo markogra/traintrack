@@ -1,5 +1,5 @@
 
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, session
 from sqlalchemy import URL
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask_login import (
@@ -12,6 +12,8 @@ from flask_login import (
 import os
 from models import db, Zaposleni, Obuka, Materijal, DodelaObuke, Pitanje, PonudjeniOdgovor
 from datetime import date
+import time
+
 
 
 
@@ -488,7 +490,7 @@ def test_obuke(sifra_dodele):
     if dodela is None:
         return "Dodela obuke nije pronađena.", 404
 
-    # Proveravamo da li obuka pripada prijavljenom zaposlenom
+    # Proveravamo vlasništvo nad obukom
     if dodela.sifra_zaposlenog != current_user.sifra_zaposlenog:
         return "Nemate dozvolu za pristup ovoj obuci.", 403
 
@@ -498,18 +500,35 @@ def test_obuke(sifra_dodele):
     # Učitavamo obuku
     obuka = db.session.get(Obuka, dodela.sifra_obuke)
 
-    # Učitavamo pitanja za konkretnu obuku
+    # Učitavamo pitanja
     pitanja = db.session.scalars(
         db.select(Pitanje)
         .where(Pitanje.sifra_obuke == obuka.sifra_obuke)
         .order_by(Pitanje.sifra_pitanja.asc())
     ).all()
 
+    if not pitanja:
+        return "Za ovu obuku još nisu dodata pitanja.", 400
+
+    # Ukupno vreme: 30 sekundi po pitanju
+    ukupno_vreme = len(pitanja) * 30
+
+    # Čuvamo vreme početka testa u sesiji
+    kljuc_vremena = f"test_start_{sifra_dodele}"
+
+    if kljuc_vremena not in session:
+        session[kljuc_vremena] = time.time()
+
+    # Računamo preostalo vreme
+    proteklo_vreme = time.time() - session[kljuc_vremena]
+    preostalo_sekundi = max(0, int(ukupno_vreme - proteklo_vreme))
+
     return render_template(
         "test_obuke.html",
         obuka=obuka,
         dodela=dodela,
-        pitanja=pitanja
+        pitanja=pitanja,
+        preostalo_sekundi=preostalo_sekundi
     )
 
 @app.route("/dodela-obuka")
@@ -616,6 +635,152 @@ def kreiraj_dodelu_obuke():
 
   return redirect(url_for("dodela_obuka"))
 
+@app.route("/moja-obuka/<int:sifra_dodele>/posalji-odgovor", methods=["POST"])
+@login_required
+def posalji_odgovor(sifra_dodele):
+
+  if current_user.uloga != "zaposleni":
+      return "Nemate dozvolu za pristup ovoj stranici.", 403
+
+  # Pronalazimo dodelu obuke
+  dodela = db.session.get(DodelaObuke, sifra_dodele)
+
+  if dodela is None:
+      return "Dodela obuke nije pronađena.", 404
+
+  # Proveravamo da li obuka pripada zaposlenom
+  if dodela.sifra_zaposlenog != current_user.sifra_zaposlenog:
+      return "Nemate dozvolu za pristup ovoj obuci.", 403
+
+  if dodela.status == "zavrsena":
+      return "Ova obuka je već završena.", 403
+
+  obuka = db.session.get(Obuka, dodela.sifra_obuke)
+
+  # Učitavamo sva pitanja za obuku
+  pitanja = db.session.scalars(
+      db.select(Pitanje)
+      .where(Pitanje.sifra_obuke == obuka.sifra_obuke)
+  ).all()
+
+  if not pitanja:
+      return "Test nema pitanja.", 400
+
+  # Proveravamo vreme početka testa
+  kljuc_vremena = f"test_start_{sifra_dodele}"
+  vreme_pocetka = session.get(kljuc_vremena)
+
+  if vreme_pocetka is None:
+      return "Test nije pravilno pokrenut.", 400
+
+  ukupno_vreme = len(pitanja) * 30
+  proteklo_vreme = time.time() - vreme_pocetka
+
+  # Dozvoljavamo 5 sekundi tolerancije za slanje zahteva
+  if proteklo_vreme > ukupno_vreme + 5:
+      session.pop(kljuc_vremena, None)
+      return "Vreme za testiranje je isteklo.", 400
+
+  # Računamo ukupan broj mogućih bodova
+  ukupno_bodova = sum(pitanje.bodovi for pitanje in pitanja)
+
+  osvojeni_bodovi = 0
+
+  # Proveravamo svaki odgovor zaposlenog
+  for pitanje in pitanja:
+
+    odgovor_id = request.form.get(
+        f"pitanje_{pitanje.sifra_pitanja}"
+    )
+
+    if not odgovor_id:
+        continue
+
+    try:
+        odgovor_id = int(odgovor_id)
+    except ValueError:
+        continue
+
+    odgovor = db.session.get(PonudjeniOdgovor, odgovor_id)
+
+    # Proveravamo da li odgovor pripada konkretnom pitanju
+    if odgovor is None:
+        continue
+
+    if odgovor.sifra_pitanja != pitanje.sifra_pitanja:
+        continue
+
+    if odgovor.tacan:
+        osvojeni_bodovi += pitanje.bodovi
+
+  # Računamo procenat uspešnosti
+  procenat = round(
+      (osvojeni_bodovi / ukupno_bodova) * 100, 2
+  ) if ukupno_bodova > 0 else 0
+
+  # Proveravamo da li je zaposleni položio test
+  polozio = procenat >= obuka.prolazni_procenat
+
+  # Ažuriramo podatke o dodeli obuke
+  dodela.procenat = procenat
+  dodela.polozio = polozio
+  dodela.status = "zavrsena"
+  dodela.datum_zavrsetka = date.today()
+
+  # Sertifikat se dodeljuje samo ako je test položen
+  if polozio:
+      dodela.broj_sertifikata = (
+          f"TT-{sifra_dodele}-{date.today():%Y%m%d}"
+      )
+
+  db.session.commit()
+
+  # Brišemo vreme početka testa
+  session.pop(kljuc_vremena, None)
+
+  # Obaveštavamo zaposlenog o rezultatu
+  if polozio:
+      flash(
+          f"Čestitamo! Položili ste test sa {procenat}% uspešnosti.",
+          "success"
+      )
+  else:
+      flash(
+          f"Niste položili test. Ostvarili ste {procenat}%, "
+          f"a potrebno je {obuka.prolazni_procenat}%.",
+          "error"
+      )
+
+  return redirect(url_for("zaposleni_dashboard"))
+
+@app.route("/sertifikat/<int:sifra_dodele>")
+@login_required
+def pogledaj_sertifikat(sifra_dodele):
+
+    if current_user.uloga != "zaposleni":
+        return "Nemate dozvolu za pristup ovoj stranici.", 403
+
+    # Pronalazimo dodelu obuke
+    dodela = db.session.get(DodelaObuke, sifra_dodele)
+
+    if dodela is None:
+        return "Dodela obuke nije pronađena.", 404
+
+    # Proveravamo da li sertifikat pripada zaposlenom
+    if dodela.sifra_zaposlenog != current_user.sifra_zaposlenog:
+        return "Nemate dozvolu za pristup ovom sertifikatu.", 403
+
+    # Proveravamo da li je test položen
+    if not dodela.polozio:
+        return "Za ovu obuku nije izdat sertifikat.", 403
+
+    obuka = db.session.get(Obuka, dodela.sifra_obuke)
+
+    return render_template(
+        "sertifikat.html",
+        dodela=dodela,
+        obuka=obuka
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)

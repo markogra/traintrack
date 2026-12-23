@@ -1,98 +1,185 @@
 
 {% extends "base.html" %}
 
+{% block title %}Moj dashboard{% endblock %}
+
 {% block content %}
 
-<h1>Moj dashboard</h1>
+<div class="employee-dashboard">
 
-<p>Dobro došli, {{ current_user.ime }} {{ current_user.prezime }}!</p>
+    <div class="employee-header">
+        <h1>Moj dashboard</h1>
+        <p>Dobrodošli, {{ current_user.ime }} {{ current_user.prezime }}!</p>
+    </div>
 
-<hr>
+    <!-- LIČNI PODACI -->
 
-<h2>Moji podaci</h2>
+    <section class="employee-section">
 
-<table>
-    <tr>
-        <th>Ime i prezime:</th>
-        <td>{{ current_user.ime }} {{ current_user.prezime }}</td>
-    </tr>
-    <tr>
-        <th>Korisničko ime:</th>
-        <td>{{ current_user.korisnicko_ime }}</td>
-    </tr>
-    <tr>
-        <th>Email:</th>
-        <td>{{ current_user.email }}</td>
-    </tr>
-    <tr>
-        <th>Radno mesto:</th>
-        <td>{{ current_user.radno_mesto or "Nije navedeno" }}</td>
-    </tr>
-    <tr>
-        <th>Uloga:</th>
-        <td>{{ current_user.uloga }}</td>
-    </tr>
-</table>
+        <h2>Moji podaci</h2>
 
-<hr>
+        <table class="employee-info-table">
+            <tbody>
 
-<h2>Moje obuke</h2>
+                <tr>
+                    <th>Ime i prezime</th>
+                    <td>{{ current_user.ime }} {{ current_user.prezime }}</td>
+                </tr>
 
-{% if dodele %}
+                <tr>
+                    <th>Korisničko ime</th>
+                    <td>{{ current_user.korisnicko_ime }}</td>
+                </tr>
 
-<table>
-    <thead>
-        <tr>
-            <th>Naziv obuke</th>
-            <th>Tip obuke</th>
-            <th>Datum dodele</th>
-            <th>Rok za završetak</th>
-            <th>Status</th>
-            <th>Procenat</th>
-        </tr>
-    </thead>
+                <tr>
+                    <th>Email</th>
+                    <td>{{ current_user.email }}</td>
+                </tr>
 
-    <tbody>
-        {% for dodela, obuka in dodele %}
-        <tr>
-            <td>{{ obuka.naziv_obuke }}</td>
-            <td>{{ obuka.tip_obuke or "Nije navedeno" }}</td>
-            <td>{{ dodela.datum_dodele.strftime('%d.%m.%Y') }}</td>
-            <td>{{ dodela.rok.strftime('%d.%m.%Y') }}</td>
-            <td>
-                {% if dodela.status == "dodeljena" %}
-                    Dodeljena
-                {% elif dodela.status == "u_toku" %}
-                    U toku
-                {% elif dodela.status == "zavrsena" %}
-                    Završena
-                {% endif %}
-            </td>
-            <td>
-              {% if dodela.status != "zavrsena" %}
-                  <a href="{{ url_for('moja_obuka', sifra_dodele=dodela.sifra_dodele) }}">
-                      Otvori obuku
-                  </a>
-              {% else %}
-                  Završeno
-              {% endif %}
-            </td>
-            <td>
-                {% if dodela.procenat is not none %}
-                    {{ dodela.procenat }}%
-                {% else %}
-                    -
-                {% endif %}
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+                <tr>
+                    <th>Radno mesto</th>
+                    <td>{{ current_user.radno_mesto or "Nije navedeno" }}</td>
+                </tr>
 
-{% else %}
+                <tr>
+                    <th>Uloga</th>
+                    <td>{{ current_user.uloga }}</td>
+                </tr>
 
-<p>Trenutno nemate dodeljenih obuka.</p>
+            </tbody>
+        </table>
 
-{% endif %}
+    </section>
+
+    <!-- MOJE OBUKE -->
+
+    <section class="employee-section">
+
+        <h2>Moje obuke</h2>
+
+        {% if dodele %}
+
+        <div class="employee-table-wrapper">
+
+            <table class="employee-training-table">
+
+                <thead>
+                    <tr>
+                        <th>Naziv obuke</th>
+                        <th>Tip obuke</th>
+                        <th>Datum dodele</th>
+                        <th>Rok za završetak</th>
+                        <th>Status</th>
+                        <th>Procenat</th>
+                        <th>Akcija</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for dodela, obuka in dodele %}
+
+                    <tr>
+
+                        <td class="training-name">
+                            {{ obuka.naziv_obuke }}
+                        </td>
+
+                        <td>
+                            {{ obuka.tip_obuke or "Nije navedeno" }}
+                        </td>
+
+                        <td>
+                            {{ dodela.datum_dodele.strftime('%d.%m.%Y.') }}
+                        </td>
+
+                        <td>
+                            {{ dodela.rok.strftime('%d.%m.%Y.') }}
+                        </td>
+
+                        <td>
+
+                            {% if dodela.status == "dodeljena" %}
+
+                                <span class="status-badge status-assigned">
+                                    Dodeljena
+                                </span>
+
+                            {% elif dodela.status == "u_toku" %}
+
+                                <span class="status-badge status-progress">
+                                    U toku
+                                </span>
+
+                            {% elif dodela.status == "zavrsena" %}
+
+                                <span class="status-badge status-completed">
+                                    Završena
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td class="training-percentage">
+
+                            {% if dodela.procenat is not none %}
+                                {{ dodela.procenat }}%
+                            {% else %}
+                                -
+                            {% endif %}
+
+                        </td>
+
+                        <!-- AKCIJA -->
+
+                        <td>
+
+                            {% if dodela.status != "zavrsena" %}
+
+                                <a href="{{ url_for('moja_obuka', sifra_dodele=dodela.sifra_dodele) }}"
+                                   class="open-training-button">
+                                    Otvori obuku
+                                </a>
+
+                            {% elif dodela.polozio %}
+
+                                <a href="{{ url_for('pogledaj_sertifikat', sifra_dodele=dodela.sifra_dodele) }}"
+                                   class="certificate-button">
+                                    Pogledaj sertifikat
+                                </a>
+
+                            {% else %}
+
+                                <span class="completed-text">
+                                    Nije položeno
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <div class="empty-training-message">
+                <h3>Trenutno nemate dodeljenih obuka</h3>
+                <p>Kada vam HR dodeli obuku, ona će se pojaviti ovde.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
 
 {% endblock %}

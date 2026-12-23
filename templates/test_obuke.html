@@ -1,43 +1,144 @@
 
 {% extends "base.html" %}
 
+{% block title %}Testiranje{% endblock %}
+
 {% block content %}
 
-<h1>Testiranje: {{ obuka.naziv_obuke }}</h1>
+<div class="test-page">
 
-<p>Odgovorite na sva pitanja u testu.</p>
+    <div class="test-header">
+        <h1>Testiranje: {{ obuka.naziv_obuke }}</h1>
+        <p>Odgovorite na sva pitanja i proverite svoje znanje.</p>
+    </div>
 
-<hr>
+    <!-- TAJMER -->
+    <div class="quiz-timer" data-seconds="{{ preostalo_sekundi }}">
+        Preostalo vreme:
+        <strong id="timer"></strong>
+    </div>
 
-{% if pitanja %}
+    {% if pitanja %}
 
-    {% for pitanje in pitanja %}
+        <form method="POST"
+              action="{{ url_for('posalji_odgovor', sifra_dodele=dodela.sifra_dodele) }}"
+              class="test-form"
+              id="test-form">
 
-        <h3>{{ loop.index }}. {{ pitanje.tekst_pitanja }}</h3>
+            {% for pitanje in pitanja %}
 
-        <p>Bodovi: {{ pitanje.bodovi }}</p>
+                <div class="test-question">
 
-        {% for odgovor in pitanje.ponudjeni_odgovori %}
+                    <h3>
+                        {{ loop.index }}. {{ pitanje.tekst_pitanja }}
+                    </h3>
 
-            <p>
-                <input
-                    type="radio"
-                    name="pitanje_{{ pitanje.sifra_pitanja }}"
-                    value="{{ odgovor.sifra_odgovora }}"
-                >
-                {{ odgovor.tekst_odgovora }}
-            </p>
+                    <span class="question-points">
+                        {{ pitanje.bodovi }} bodova
+                    </span>
 
-        {% endfor %}
+                    <div class="answer-options">
 
-        <hr>
+                        {% for odgovor in pitanje.ponudjeni_odgovori %}
 
-    {% endfor %}
+                            <label class="answer-option">
 
-{% else %}
+                                <input
+                                    type="radio"
+                                    name="pitanje_{{ pitanje.sifra_pitanja }}"
+                                    value="{{ odgovor.sifra_odgovora }}"
+                                    required
+                                >
 
-    <p>Za ovu obuku još nisu dodata pitanja.</p>
+                                <span>{{ odgovor.tekst_odgovora }}</span>
 
-{% endif %}
+                            </label>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+            <button type="submit"
+                    class="submit-test-button"
+                    id="submit-button">
+                Predaj test
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <div class="empty-test">
+            <p>Za ovu obuku još nisu dodata pitanja.</p>
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('moja_obuka', sifra_dodele=dodela.sifra_dodele) }}"
+       class="back-link">
+        ← Nazad na obuku
+    </a>
+
+</div>
+
+<script>
+
+    const timerElement = document.getElementById("timer");
+    const timerContainer = document.querySelector(".quiz-timer");
+    const forma = document.getElementById("test-form");
+    const dugme = document.getElementById("submit-button");
+
+    let preostalo = Number(timerContainer.dataset.seconds);
+
+    function prikaziVreme() {
+
+        let minuti = Math.floor(preostalo / 60);
+        let sekunde = preostalo % 60;
+
+        timerElement.textContent =
+            String(minuti).padStart(2, "0") + ":" +
+            String(sekunde).padStart(2, "0");
+    }
+
+    prikaziVreme();
+
+    if (forma) {
+
+        if (preostalo <= 0) {
+
+            forma.submit();
+
+        } else {
+
+            const odbrojavanje = setInterval(function () {
+
+                preostalo--;
+
+                prikaziVreme();
+
+                if (preostalo <= 0) {
+
+                    clearInterval(odbrojavanje);
+
+                    forma.submit();
+                }
+
+            }, 1000);
+
+            forma.addEventListener("submit", function () {
+
+                dugme.disabled = true;
+                dugme.textContent = "Slanje testa...";
+
+            });
+
+        }
+    }
+
+</script>
 
 {% endblock %}
