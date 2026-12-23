@@ -487,3 +487,123 @@ body {
         gap: 10px;
     }
 }
+
+/* FORMA ZA DODAVANJE PITANJA */
+
+.question-form-title {
+    margin-top: 30px;
+    margin-bottom: 20px;
+    color: #252525;
+}
+
+.question-form {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    margin-bottom: 30px;
+}
+
+.question-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.question-field label,
+.answer-field > label:first-child {
+    font-weight: 600;
+    color: #333;
+}
+
+.question-field input,
+.question-field textarea,
+.answer-field > input[type="text"] {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.question-field textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.question-field input:focus,
+.question-field textarea:focus,
+.answer-field > input[type="text"]:focus {
+    outline: none;
+    border-color: #f4c542;
+}
+
+.question-form h3 {
+    margin-top: 25px;
+    margin-bottom: 8px;
+}
+
+.question-hint {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+.answer-field {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #f8f8f5;
+    border-radius: 7px;
+}
+
+.answer-field > label:first-child {
+    min-width: 95px;
+}
+
+.answer-field > input[type="text"] {
+    flex: 1;
+}
+
+.correct-answer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.correct-answer input {
+    accent-color: #d6a900;
+}
+
+.add-question-button {
+    background: #f4c542;
+    color: #252525;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: background 0.2s;
+}
+
+.add-question-button:hover {
+    background: #e5b52e;
+}
+
+@media (max-width: 650px) {
+    .answer-field {
+        flex-wrap: wrap;
+    }
+
+    .answer-field > input[type="text"] {
+        flex-basis: 100%;
+    }
+}

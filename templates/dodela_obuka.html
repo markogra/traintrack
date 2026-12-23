@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Dodela obuka{% endblock %}
+
+{% block content %}
+
+<div class="training-details-page">
+
+    <div class="training-header">
+        <h1>Dodela obuka</h1>
+        <p>Dodeljivanje obuka zaposlenima i praćenje njihovog napretka.</p>
+    </div>
+
+    <section class="details-section">
+
+        <h2>Dodeli novu obuku</h2>
+
+        <form method="POST"
+              action="{{ url_for('kreiraj_dodelu_obuke') }}"
+              class="assignment-form">
+
+            <div class="assignment-field">
+                <label for="sifra_zaposlenog">Zaposleni:</label>
+
+                <select name="sifra_zaposlenog"
+                        id="sifra_zaposlenog"
+                        required>
+
+                    <option value="">-- Izaberi zaposlenog --</option>
+
+                    {% for osoba in zaposleni %}
+                        <option value="{{ osoba.sifra_zaposlenog }}">
+                            {{ osoba.ime }} {{ osoba.prezime }}
+                            ({{ osoba.radno_mesto }})
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="assignment-field">
+                <label for="sifra_obuke">Obuka:</label>
+
+                <select name="sifra_obuke"
+                        id="sifra_obuke"
+                        required>
+
+                    <option value="">-- Izaberi obuku --</option>
+
+                    {% for obuka in obuke %}
+                        <option value="{{ obuka.sifra_obuke }}">
+                            {{ obuka.naziv_obuke }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="assignment-field">
+                <label for="rok">Rok za završetak:</label>
+
+                <input type="date"
+                       name="rok"
+                       id="rok"
+                       min="{{ today }}"
+                       required>
+            </div>
+
+            <button type="submit" class="assign-training-button">
+                + Dodeli obuku
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <section class="details-section">
+
+        <h2>Pregled dodeljenih obuka</h2>
+
+        {% if dodele %}
+
+            <table class="training-table">
+
+                <thead>
+                    <tr>
+                        <th>Zaposleni</th>
+                        <th>Obuka</th>
+                        <th>Datum dodele</th>
+                        <th>Rok</th>
+                        <th>Status</th>
+                        <th>Rezultat</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for dodela, osoba, obuka in dodele %}
+
+                        <tr>
+                            <td>
+                                {{ osoba.ime }} {{ osoba.prezime }}
+                            </td>
+
+                            <td>{{ obuka.naziv_obuke }}</td>
+
+                            <td>{{ dodela.datum_dodele.strftime('%d.%m.%Y.') }}</td>
+
+                            <td>{{ dodela.rok.strftime('%d.%m.%Y.') }}</td>
+
+                            <td>{{ dodela.status }}</td>
+
+                            <td>
+                                {% if dodela.procenat is not none %}
+                                    {{ dodela.procenat }}%
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        {% else %}
+
+            <p class="empty-message">
+                Još uvek nema dodeljenih obuka.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    <a href="{{ url_for('hr_dashboard') }}" class="back-link">
+        ← Nazad na HR panel
+    </a>
+
+</div>
+
+{% endblock %}

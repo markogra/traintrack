@@ -90,7 +90,62 @@
     <a href="{{ url_for('obuke') }}" class="back-link">
         ← Nazad na obuke
     </a>
+    <h2 class="question-form-title">Dodavanje novog pitanja</h2>
 
+    <form method="POST"
+        action="{{ url_for('kreiraj_pitanje', sifra_obuke=obuka.sifra_obuke) }}"
+        class="question-form">
+
+      <div class="question-field">
+          <label for="tekst_pitanja">Tekst pitanja:</label>
+          <textarea
+              id="tekst_pitanja"
+              name="tekst_pitanja"
+              required></textarea>
+      </div>
+
+      <div class="question-field">
+          <label for="bodovi">Broj bodova:</label>
+          <input
+              type="number"
+              id="bodovi"
+              name="bodovi"
+              min="1"
+              value="1"
+              required>
+      </div>
+
+      <h3>Ponuđeni odgovori</h3>
+      <p class="question-hint">Označite radio-dugmetom tačan odgovor.</p>
+
+      {% for i in range(1, 5) %}
+          <div class="answer-field">
+              <label for="odgovor_{{ i }}">Odgovor {{ i }}:</label>
+
+              <input
+                  type="text"
+                  id="odgovor_{{ i }}"
+                  name="odgovor_{{ i }}"
+                  required
+              >
+
+              <label class="correct-answer">
+                  <input
+                      type="radio"
+                      name="tacan_odgovor"
+                      value="{{ i }}"
+                      required
+                  >
+                  Tačan odgovor
+              </label>
+          </div>
+      {% endfor %}
+
+      <button type="submit" class="add-question-button">
+          + Dodaj pitanje
+      </button>
+
+    </form>
 </div>
 
 {% endblock %}

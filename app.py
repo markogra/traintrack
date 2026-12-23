@@ -11,7 +11,7 @@ from flask_login import (
 )
 import os
 from models import db, Zaposleni, Obuka, Materijal, DodelaObuke, Pitanje, PonudjeniOdgovor
-
+from datetime import date
 
 
 
@@ -207,6 +207,8 @@ def hr_dashboard():
     return render_template("hr_dashboard.html")
 
 
+
+
 # ZAPOSLENI DASHBOARD
 @app.route("/zaposleni-dashboard")
 @login_required
@@ -244,6 +246,114 @@ def obuke():
   ).all()
 
   return render_template("obuke.html", obuke=sve_obuke)
+
+@app.route("/kreiraj_obuku", methods=["POST"])
+@login_required
+def kreiraj_obuku():
+
+  if current_user.uloga != "hr":
+      return "Nemate dozvolu za pristup ovoj stranici.", 403
+
+  naziv = request.form.get("naziv_obuke", "").strip()
+  opis = request.form.get("opis", "").strip()
+  tip = request.form.get("tip_obuke", "").strip()
+  procenat = request.form.get("prolazni_procenat", "").strip()
+
+  if not naziv or not procenat:
+      flash("Naziv obuke i prolazni procenat su obavezni.")
+      return redirect(url_for("obuke"))
+
+  try:
+    procenat = int(procenat)
+  except ValueError:
+    flash("Prolazni procenat mora biti broj.")
+    return redirect(url_for("obuke"))
+
+  if procenat < 1 or procenat > 100:
+    flash("Prolazni procenat mora biti između 1 i 100.")
+    return redirect(url_for("obuke"))
+
+  nova_obuka = Obuka(
+    naziv_obuke=naziv,
+    opis=opis,
+    tip_obuke=tip,
+    prolazni_procenat=procenat
+  )
+  db.session.add(nova_obuka)
+  db.session.commit()
+
+  flash("Obuka je uspešno kreirana!")
+
+  return redirect(url_for("obuke"))
+
+@app.route("/kreiraj_pitanje/<int:sifra_obuke>", methods=["POST"])
+@login_required
+def kreiraj_pitanje(sifra_obuke):
+
+    if current_user.uloga != "hr":
+        return "Nemate dozvolu za pristup ovoj stranici.", 403
+
+    obuka = db.session.get(Obuka, sifra_obuke)
+
+    if obuka is None:
+        return "Obuka nije pronađena.", 404
+
+    tekst = request.form.get("tekst_pitanja", "").strip()
+    bodovi = request.form.get("bodovi", "").strip()
+
+    odgovori = [
+        request.form.get("odgovor_1", "").strip(),
+        request.form.get("odgovor_2", "").strip(),
+        request.form.get("odgovor_3", "").strip(),
+        request.form.get("odgovor_4", "").strip()
+    ]
+
+    tacan_odgovor = request.form.get("tacan_odgovor")
+
+    if not tekst or not bodovi or any(not odgovor for odgovor in odgovori):
+        flash("Popunite pitanje i sva četiri odgovora.")
+        return redirect(url_for("detalji_obuke", sifra_obuke=sifra_obuke))
+
+    try:
+        bodovi = int(bodovi)
+    except ValueError:
+        flash("Broj bodova mora biti broj.")
+        return redirect(url_for("detalji_obuke", sifra_obuke=sifra_obuke))
+
+    if bodovi < 1:
+        flash("Pitanje mora imati najmanje jedan bod.")
+        return redirect(url_for("detalji_obuke", sifra_obuke=sifra_obuke))
+
+    if tacan_odgovor not in ["1", "2", "3", "4"]:
+        flash("Morate označiti tačan odgovor.")
+        return redirect(url_for("detalji_obuke", sifra_obuke=sifra_obuke))
+
+    novo_pitanje = Pitanje(
+        sifra_obuke=sifra_obuke,
+        tekst_pitanja=tekst,
+        bodovi=bodovi
+    )
+
+    db.session.add(novo_pitanje)
+
+    # Prvo čuvamo pitanje da bi dobilo svoj ID.
+    db.session.flush()
+
+    for i, odgovor in enumerate(odgovori, start=1):
+
+        novi_odgovor = PonudjeniOdgovor(
+            sifra_pitanja=novo_pitanje.sifra_pitanja,
+            tekst_odgovora=odgovor,
+            tacan=(str(i) == tacan_odgovor)
+        )
+
+        db.session.add(novi_odgovor)
+
+    db.session.commit()
+
+    flash("Pitanje i odgovori su uspešno dodati!")
+
+    return redirect(url_for("detalji_obuke", sifra_obuke=sifra_obuke))
 
 @app.route("/obuke/<int:sifra_obuke>")
 @login_required
@@ -401,6 +511,111 @@ def test_obuke(sifra_dodele):
         dodela=dodela,
         pitanja=pitanja
     )
+
+@app.route("/dodela-obuka")
+@login_required
+def dodela_obuka():
+
+  if current_user.uloga != "hr":
+      return "Nemate dozvolu za pristup ovoj stranici.", 403
+
+  zaposleni = db.session.scalars(
+      db.select(Zaposleni)
+      .where(Zaposleni.uloga == "zaposleni")
+      .order_by(Zaposleni.prezime.asc())
+  ).all()
+
+  obuke = db.session.scalars(
+      db.select(Obuka).order_by(Obuka.naziv_obuke.asc())
+  ).all()
+
+  sve_dodele = db.session.execute(
+      db.select(DodelaObuke, Zaposleni, Obuka)
+      .join(
+          Zaposleni,
+          DodelaObuke.sifra_zaposlenog == Zaposleni.sifra_zaposlenog
+      )
+      .join(
+          Obuka,
+          DodelaObuke.sifra_obuke == Obuka.sifra_obuke
+      )
+      .order_by(DodelaObuke.sifra_dodele.desc())
+  ).all()
+
+  return render_template(
+      "dodela_obuka.html",
+      zaposleni=zaposleni,
+      obuke=obuke,
+      dodele=sve_dodele,
+      today=date.today().isoformat()
+  )
+
+
+@app.route("/dodela-obuka/kreiraj", methods=["POST"])
+@login_required
+def kreiraj_dodelu_obuke():
+
+  if current_user.uloga != "hr":
+      return "Nemate dozvolu za pristup ovoj stranici.", 403
+
+  sifra_zaposlenog = request.form.get("sifra_zaposlenog", "").strip()
+  sifra_obuke = request.form.get("sifra_obuke", "").strip()
+  rok = request.form.get("rok", "").strip()
+
+  if not sifra_zaposlenog or not sifra_obuke or not rok:
+      flash("Popunite sva polja.")
+      return redirect(url_for("dodela_obuka"))
+
+  try:
+      sifra_zaposlenog = int(sifra_zaposlenog)
+      sifra_obuke = int(sifra_obuke)
+      rok = date.fromisoformat(rok)
+  except ValueError:
+      flash("Uneti podaci nisu ispravni.")
+      return redirect(url_for("dodela_obuka"))
+
+  osoba = db.session.get(Zaposleni, sifra_zaposlenog)
+  obuka = db.session.get(Obuka, sifra_obuke)
+
+  if osoba is None or osoba.uloga != "zaposleni":
+      flash("Izabrani zaposleni ne postoji.")
+      return redirect(url_for("dodela_obuka"))
+
+  if obuka is None:
+      flash("Izabrana obuka ne postoji.")
+      return redirect(url_for("dodela_obuka"))
+
+  if rok < date.today():
+      flash("Rok ne može biti u prošlosti.")
+      return redirect(url_for("dodela_obuka"))
+
+  postojeca_dodela = db.session.scalar(
+      db.select(DodelaObuke).where(
+          DodelaObuke.sifra_zaposlenog == sifra_zaposlenog,
+          DodelaObuke.sifra_obuke == sifra_obuke,
+          DodelaObuke.status.in_(["dodeljena", "u_toku"])
+      )
+  )
+
+  if postojeca_dodela:
+      flash("Ova obuka je već dodeljena zaposlenom.")
+      return redirect(url_for("dodela_obuka"))
+
+  nova_dodela = DodelaObuke(
+      sifra_zaposlenog=sifra_zaposlenog,
+      sifra_obuke=sifra_obuke,
+      datum_dodele=date.today(),
+      rok=rok,
+      status="dodeljena"
+  )
+
+  db.session.add(nova_dodela)
+  db.session.commit()
+
+  flash("Obuka je uspešno dodeljena zaposlenom!")
+
+  return redirect(url_for("dodela_obuka"))
+
 
 if __name__ == "__main__":
     app.run(debug=True)
