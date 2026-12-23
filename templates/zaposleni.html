@@ -1,109 +1,109 @@
-
 {% extends "base.html" %}
 
 {% block title %}Zaposleni | TrainTrack{% endblock %}
 
 {% block content %}
 
-<h1>Upravljanje zaposlenima</h1>
+<div class="employees-page">
 
-{% with poruke = get_flashed_messages() %}
-    {% for poruka in poruke %}
-        <p>{{ poruka }}</p>
-    {% endfor %}
-{% endwith %}
+    <h1>Upravljanje zaposlenima</h1>
+    <p class="employees-description">Dodavanje, pregled i upravljanje zaposlenima.</p>
 
-<hr>
-
-<h2>Dodavanje zaposlenog</h2>
-
-<form method="POST" action="{{ url_for('dodaj_zaposlenog') }}">
-
-    <label>Ime:</label>
-    <input type="text" name="ime" required>
-
-    <br><br>
-
-    <label>Prezime:</label>
-    <input type="text" name="prezime" required>
-
-    <br><br>
-
-    <label>Email:</label>
-    <input type="email" name="email" required>
-
-    <br><br>
-
-    <label>Korisničko ime:</label>
-    <input type="text" name="korisnicko_ime" minlength="4" maxlength="50" required>
-
-    <br><br>
-
-    <label>Lozinka:</label>
-    <input type="password" name="lozinka" minlength="8" required>
-
-    <br><br>
-
-    <label>Radno mesto:</label>
-    <input type="text" name="radno_mesto" maxlength="100">
-
-    <br><br>
-
-    <button type="submit">Dodaj zaposlenog</button>
-
-</form>
-
-<hr>
-
-<h2>Lista zaposlenih</h2>
-
-<table border="1" cellpadding="8">
-
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Ime</th>
-            <th>Prezime</th>
-            <th>Email</th>
-            <th>Korisničko ime</th>
-            <th>Radno mesto</th>
-            <th>Akcija</th>
-        </tr>
-    </thead>
-
-    <tbody>
-
-        {% for zaposleni in zaposleni %}
-
-        <tr>
-            <td>{{ zaposleni.sifra_zaposlenog }}</td>
-            <td>{{ zaposleni.ime }}</td>
-            <td>{{ zaposleni.prezime }}</td>
-            <td>{{ zaposleni.email }}</td>
-            <td>{{ zaposleni.korisnicko_ime }}</td>
-            <td>{{ zaposleni.radno_mesto or "-" }}</td>
-
-            <td>
-                <form method="POST"
-                      action="{{ url_for('obrisi_zaposlenog', id=zaposleni.sifra_zaposlenog) }}"
-                      onsubmit="return confirm('Da li ste sigurni da želite da obrišete zaposlenog?');">
-
-                    <button type="submit">Obriši</button>
-
-                </form>
-            </td>
-        </tr>
-
-        {% else %}
-
-        <tr>
-            <td colspan="7">Nema zaposlenih u sistemu.</td>
-        </tr>
-
+    {% with poruke = get_flashed_messages() %}
+        {% for poruka in poruke %}
+            <p class="success-message">{{ poruka }}</p>
         {% endfor %}
+    {% endwith %}
 
-    </tbody>
+    <section class="employee-form-section">
+        <h2>Dodavanje zaposlenog</h2>
 
-</table>
+        <form method="POST" action="{{ url_for('dodaj_zaposlenog') }}" class="employee-form">
+
+            <div class="employee-input">
+                <label>Ime:</label>
+                <input type="text" name="ime" required>
+            </div>
+
+            <div class="employee-input">
+                <label>Prezime:</label>
+                <input type="text" name="prezime" required>
+            </div>
+
+            <div class="employee-input">
+                <label>Email:</label>
+                <input type="email" name="email" required>
+            </div>
+
+            <div class="employee-input">
+                <label>Korisničko ime:</label>
+                <input type="text" name="korisnicko_ime" minlength="4" maxlength="50" required>
+            </div>
+
+            <div class="employee-input">
+                <label>Lozinka:</label>
+                <input type="password" name="lozinka" minlength="8" required>
+            </div>
+
+            <div class="employee-input">
+                <label>Radno mesto:</label>
+                <input type="text" name="radno_mesto" maxlength="100">
+            </div>
+
+            <button type="submit" class="add-employee-button">
+                Dodaj zaposlenog
+            </button>
+
+        </form>
+    </section>
+
+    <section class="employee-list-section">
+        <h2>Lista zaposlenih</h2>
+
+        <div class="employee-table-wrapper">
+            <table class="employee-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Ime</th>
+                        <th>Prezime</th>
+                        <th>Email</th>
+                        <th>Korisničko ime</th>
+                        <th>Radno mesto</th>
+                        <th>Akcija</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for zaposleni in zaposleni %}
+                    <tr>
+                        <td>{{ zaposleni.sifra_zaposlenog }}</td>
+                        <td>{{ zaposleni.ime }}</td>
+                        <td>{{ zaposleni.prezime }}</td>
+                        <td>{{ zaposleni.email }}</td>
+                        <td>{{ zaposleni.korisnicko_ime }}</td>
+                        <td>{{ zaposleni.radno_mesto or "-" }}</td>
+                        <td>
+                            <form method="POST"
+                                  action="{{ url_for('obrisi_zaposlenog', id=zaposleni.sifra_zaposlenog) }}"
+                                  onsubmit="return confirm('Da li ste sigurni da želite da obrišete zaposlenog?');">
+
+                                <button type="submit" class="delete-employee-button">
+                                    Obriši
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7">Nema zaposlenih u sistemu.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
 
 {% endblock %}

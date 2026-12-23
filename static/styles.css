@@ -1,0 +1,489 @@
+body {
+    background-color: #f5f5f2;
+}
+
+.login-box {
+    width: 350px;
+    margin: 100px auto;
+    padding: 35px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.login-box h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #252525;
+}
+
+.login-box form div {
+    margin-bottom: 20px;
+}
+
+.login-box label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+.login-box input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+}
+
+.login-box input:focus {
+    outline: none;
+    border-color: #f4c542;
+}
+
+.login-box button {
+    width: 100%;
+    padding: 12px;
+    background: #f4c542;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-box button:hover {
+    background: #e5b52e;
+}
+
+/* HR Dashboard */
+
+.hr-dashboard {
+    max-width: 1000px;
+    margin: 50px auto;
+    padding: 20px;
+}
+
+.hr-dashboard h1 {
+    color: #252525;
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.hr-welcome {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.hr-description {
+    color: #777;
+    margin-bottom: 35px;
+}
+
+.hr-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+.hr-card {
+    display: block;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    border-left: 5px solid #f4c542;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+    text-decoration: none;
+    color: #252525;
+    transition: 0.2s;
+}
+
+.hr-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 7px 20px rgba(0,0,0,0.12);
+}
+
+.hr-card h2 {
+    margin-top: 0;
+}
+
+.hr-card p {
+    color: #777;
+}
+
+.hr-card span {
+    display: inline-block;
+    margin-top: 15px;
+    color: #9a7410;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    .hr-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Upravljanje zaposlenima */
+
+.employees-page {
+    max-width: 1150px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.employees-description {
+    color: #777;
+    margin-bottom: 30px;
+}
+
+.employee-form-section,
+.employee-list-section {
+    background: white;
+    padding: 25px;
+    margin-bottom: 30px;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px #00000010;
+}
+
+.employee-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.employee-input label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+.employee-input input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.add-employee-button {
+    background: #f4c542;
+    border: none;
+    border-radius: 6px;
+    padding: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.add-employee-button:hover {
+    background: #e5b52e;
+}
+
+.employee-table-wrapper {
+    overflow-x: auto;
+}
+
+.employee-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.employee-table th {
+    background: #f4c542;
+    color: #252525;
+    padding: 13px;
+}
+
+.employee-table td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.employee-table tr:hover {
+    background: #faf9f3;
+}
+
+.delete-employee-button {
+    background: #e05252;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.delete-employee-button:hover {
+    background: #c93636;
+}
+
+.success-message {
+    background: #eaf7ec;
+    color: #287a38;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+@media (max-width: 650px) {
+    .employee-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Upravljanje obukama */
+
+.trainings-page {
+    max-width: 1150px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.trainings-description {
+    color: #777;
+    margin-bottom: 30px;
+}
+
+.training-form-section,
+.training-list-section {
+    background: white;
+    padding: 25px;
+    margin-bottom: 30px;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px #00000010;
+}
+
+.training-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.training-field label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+.training-field input,
+.training-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-family: inherit;
+}
+
+.training-field input:focus,
+.training-field textarea:focus {
+    outline: none;
+    border-color: #f4c542;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.create-training-button {
+    padding: 12px;
+    background: #f4c542;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.create-training-button:hover {
+    background: #e5b52e;
+}
+
+.training-table-wrapper {
+    overflow-x: auto;
+}
+
+.training-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.training-table th {
+    background: #f4c542;
+    color: #252525;
+    padding: 13px;
+}
+
+.training-table td {
+    padding: 13px;
+    border-bottom: 1px solid #eee;
+}
+
+.training-table tr:hover {
+    background: #faf9f3;
+}
+
+.training-link {
+    color: #80600b;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.training-link:hover {
+    text-decoration: underline;
+}
+
+.training-percentage {
+    background: #fff4cf;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+@media (max-width: 650px) {
+    .training-form {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+}
+
+/* Detalji obuke */
+
+.training-details-page {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.training-header,
+.details-section {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px #00000010;
+}
+
+.training-header {
+    border-top: 5px solid #f4c542;
+}
+
+.training-header h1 {
+    margin-top: 0;
+}
+
+.training-header p {
+    color: #666;
+}
+
+.training-info {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.details-section h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.material-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.material-type {
+    margin-left: 8px;
+    color: #888;
+    font-size: 13px;
+}
+
+.material-link,
+.back-link {
+    color: #94700e;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.material-link:hover,
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.material-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.material-field label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+.material-field input,
+.material-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.add-material-button {
+    padding: 12px;
+    background: #f4c542;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.add-material-button:hover {
+    background: #e5b52e;
+}
+
+.question-item {
+    padding: 15px;
+    margin-bottom: 12px;
+    background: #faf9f3;
+    border-radius: 7px;
+}
+
+.question-item p {
+    margin-bottom: 0;
+}
+
+.question-number {
+    color: #94700e;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.empty-message {
+    color: #888;
+}
+
+.back-link {
+    display: inline-block;
+    margin: 10px 0 25px;
+}
+
+@media (max-width: 600px) {
+    .material-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .training-info {
+        flex-direction: column;
+        gap: 10px;
+    }
+}

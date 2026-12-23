@@ -1,17 +1,35 @@
-
 {% extends "base.html" %}
 
 {% block title %}HR Dashboard{% endblock %}
 
 {% block content %}
 
-<h1>HR Dashboard</h1>
+<div class="hr-dashboard">
 
-<p>Dobrodošli, {{ current_user.ime }}!</p>
+    <h1>HR Dashboard</h1>
 
-<p>Ovde HR upravlja obukama i zaposlenima.</p>
+    <p class="hr-welcome">Dobrodošli, {{ current_user.ime }}!</p>
 
-<a href="{{ url_for('zaposleni') }}">Pregled zaposlenih</a>
-<a href="{{ url_for('obuke') }}">Upravljanje obukama</a>
+    <p class="hr-description">
+        Ovde HR upravlja obukama i zaposlenima.
+    </p>
+
+    <div class="hr-cards">
+
+        <a href="{{ url_for('zaposleni') }}" class="hr-card">
+            <h2>Zaposleni</h2>
+            <p>Pregled i upravljanje zaposlenima.</p>
+            <span>Otvori pregled →</span>
+        </a>
+
+        <a href="{{ url_for('obuke') }}" class="hr-card">
+            <h2>Obuke</h2>
+            <p>Kreiranje i upravljanje obukama i materijalima.</p>
+            <span>Upravljaj obukama →</span>
+        </a>
+
+    </div>
+
+</div>
 
 {% endblock %}

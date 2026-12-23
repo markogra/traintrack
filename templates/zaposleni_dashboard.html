@@ -1,14 +1,98 @@
 
 {% extends "base.html" %}
 
-{% block title %}Moj profil{% endblock %}
-
 {% block content %}
 
-<h1>Moj profil</h1>
+<h1>Moj dashboard</h1>
 
-<p>Dobrodošli, {{ current_user.ime }}!</p>
+<p>Dobro došli, {{ current_user.ime }} {{ current_user.prezime }}!</p>
 
-<p>Ovde možete pregledati svoje obuke i napredak.</p>
+<hr>
+
+<h2>Moji podaci</h2>
+
+<table>
+    <tr>
+        <th>Ime i prezime:</th>
+        <td>{{ current_user.ime }} {{ current_user.prezime }}</td>
+    </tr>
+    <tr>
+        <th>Korisničko ime:</th>
+        <td>{{ current_user.korisnicko_ime }}</td>
+    </tr>
+    <tr>
+        <th>Email:</th>
+        <td>{{ current_user.email }}</td>
+    </tr>
+    <tr>
+        <th>Radno mesto:</th>
+        <td>{{ current_user.radno_mesto or "Nije navedeno" }}</td>
+    </tr>
+    <tr>
+        <th>Uloga:</th>
+        <td>{{ current_user.uloga }}</td>
+    </tr>
+</table>
+
+<hr>
+
+<h2>Moje obuke</h2>
+
+{% if dodele %}
+
+<table>
+    <thead>
+        <tr>
+            <th>Naziv obuke</th>
+            <th>Tip obuke</th>
+            <th>Datum dodele</th>
+            <th>Rok za završetak</th>
+            <th>Status</th>
+            <th>Procenat</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for dodela, obuka in dodele %}
+        <tr>
+            <td>{{ obuka.naziv_obuke }}</td>
+            <td>{{ obuka.tip_obuke or "Nije navedeno" }}</td>
+            <td>{{ dodela.datum_dodele.strftime('%d.%m.%Y') }}</td>
+            <td>{{ dodela.rok.strftime('%d.%m.%Y') }}</td>
+            <td>
+                {% if dodela.status == "dodeljena" %}
+                    Dodeljena
+                {% elif dodela.status == "u_toku" %}
+                    U toku
+                {% elif dodela.status == "zavrsena" %}
+                    Završena
+                {% endif %}
+            </td>
+            <td>
+              {% if dodela.status != "zavrsena" %}
+                  <a href="{{ url_for('moja_obuka', sifra_dodele=dodela.sifra_dodele) }}">
+                      Otvori obuku
+                  </a>
+              {% else %}
+                  Završeno
+              {% endif %}
+            </td>
+            <td>
+                {% if dodela.procenat is not none %}
+                    {{ dodela.procenat }}%
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% else %}
+
+<p>Trenutno nemate dodeljenih obuka.</p>
+
+{% endif %}
 
 {% endblock %}

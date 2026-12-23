@@ -1,0 +1,68 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>{{ obuka.naziv_obuke }}</h1>
+
+<p>{{ obuka.opis }}</p>
+
+<p><strong>Tip obuke:</strong> {{ obuka.tip_obuke or "Nije navedeno" }}</p>
+
+<p><strong>Rok za završetak:</strong> {{ dodela.rok.strftime('%d.%m.%Y') }}</p>
+
+<p><strong>Status:</strong> {{ dodela.status }}</p>
+
+<hr>
+
+<h2>Materijali za obuku</h2>
+
+{% if obuka.materijali %}
+
+    {% for materijal in obuka.materijali %}
+
+        <div>
+            <h3>{{ materijal.naziv_materijala }}</h3>
+
+            {% if materijal.tip_materijala == "pdf" %}
+
+                <a href="{{ url_for('static', filename=materijal.putanja_fajla) }}"
+                   target="_blank">
+                    Otvori PDF materijal
+                </a>
+
+            {% elif materijal.tip_materijala == "video" %}
+
+                <video width="500" controls>
+                    <source src="{{ url_for('static', filename=materijal.putanja_fajla) }}"
+                            type="video/mp4">
+                    Vaš pregledač ne podržava video.
+                </video>
+
+            {% endif %}
+        </div>
+
+        <hr>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>Za ovu obuku još nisu dodati materijali.</p>
+
+{% endif %}
+
+<hr>
+
+<h2>Provera znanja</h2>
+
+<p>
+    Kada pregledate sve materijale, možete pristupiti
+    testiranju i proveriti svoje znanje.
+</p>
+
+<a href="{{ url_for('test_obuke', sifra_dodele=dodela.sifra_dodele) }}">
+    <button type="button">Započni testiranje</button>
+</a>
+
+{% endblock %}

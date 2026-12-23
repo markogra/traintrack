@@ -9,8 +9,8 @@ from flask_login import (
     login_required,
     current_user
 )
-
-from models import db, Zaposleni, Obuka
+import os
+from models import db, Zaposleni, Obuka, Materijal, DodelaObuke, Pitanje, PonudjeniOdgovor
 
 
 
@@ -211,11 +211,25 @@ def hr_dashboard():
 @app.route("/zaposleni-dashboard")
 @login_required
 def zaposleni_dashboard():
+  if current_user.uloga != "zaposleni":
+      return "Nemate dozvolu za pristup ovoj stranici.", 403
 
-    if current_user.uloga != "zaposleni":
-        return "Nemate dozvolu za pristup ovoj stranici.", 403
+  dodele = db.session.execute(
+      db.select(DodelaObuke, Obuka)
+      .join(
+          Obuka,
+          DodelaObuke.sifra_obuke == Obuka.sifra_obuke
+      )
+      .where(
+          DodelaObuke.sifra_zaposlenog == current_user.sifra_zaposlenog
+      )
+      .order_by(DodelaObuke.rok.asc())
+  ).all()
 
-    return render_template("zaposleni_dashboard.html")
+  return render_template(
+      "zaposleni_dashboard.html",
+      dodele=dodele
+  )
 
 
 @app.route("/obuke")
@@ -234,6 +248,7 @@ def obuke():
 @app.route("/obuke/<int:sifra_obuke>")
 @login_required
 def detalji_obuke(sifra_obuke):
+
     if current_user.uloga != "hr":
         return "Nemate dozvolu za pristup ovoj stranici.", 403
 
@@ -242,7 +257,150 @@ def detalji_obuke(sifra_obuke):
     if obuka is None:
         return "Obuka nije pronađena.", 404
 
-    return render_template("detalji_obuke.html", obuka=obuka)
+    uploads_folder = os.path.join(app.static_folder, "uploads")
+
+    dostupni_fajlovi = [
+        f for f in os.listdir(uploads_folder)
+        if os.path.isfile(os.path.join(uploads_folder, f))
+        and os.path.splitext(f)[1].lower() in [".pdf", ".mp4"]
+    ]
+
+    return render_template(
+        "detalji_obuke.html",
+        obuka=obuka,
+        dostupni_fajlovi=dostupni_fajlovi
+    )
+
+@app.route("/obuke/<int:sifra_obuke>/materijali/dodaj", methods=["POST"])
+@login_required
+def dodaj_materijal(sifra_obuke):
+  if current_user.uloga != "hr":
+    return "Nemate dozvolu za pristup ovoj stranici.", 403
+
+  obuka = db.session.get(Obuka, sifra_obuke)
+
+  if obuka is None:
+    return "Obuka nije pronađena.", 404
+
+  naziv = request.form.get("naziv_materijala", "").strip()
+  fajl = request.form.get("fajl", "").strip()
+
+  uploads_folder = os.path.join(app.static_folder, "uploads")
+
+  dozvoljeni_fajlovi = [
+      f for f in os.listdir(uploads_folder)
+      if os.path.isfile(os.path.join(uploads_folder, f))
+      and os.path.splitext(f)[1].lower() in [".pdf", ".mp4"]
+  ]
+
+  if not naziv or fajl not in dozvoljeni_fajlovi:
+      flash("Unesite naziv i izaberite ispravan fajl.", "error")
+      return redirect(url_for("detalji_obuke", sifra_obuke=sifra_obuke))
+
+  ekstenzija = os.path.splitext(fajl)[1].lower()
+
+  tip = "pdf" if ekstenzija == ".pdf" else "video"
+
+  novi_materijal = Materijal(
+      sifra_obuke=sifra_obuke,
+      naziv_materijala=naziv,
+      tip_materijala=tip,
+      putanja_fajla="uploads/" + fajl
+  )
+
+  db.session.add(novi_materijal)
+  db.session.commit()
+
+  flash("Materijal je uspešno dodat obuci!", "success")
+
+  return redirect(url_for("detalji_obuke", sifra_obuke=sifra_obuke))
+
+@app.route("/moja-obuka/<int:sifra_dodele>")
+@login_required
+def moja_obuka(sifra_dodele):
+
+    if current_user.uloga != "zaposleni":
+        return "Nemate dozvolu za pristup ovoj stranici.", 403
+
+    dodela = db.session.get(DodelaObuke, sifra_dodele)
+
+    if dodela is None:
+        return "Dodela obuke nije pronađena.", 404
+
+    if dodela.sifra_zaposlenog != current_user.sifra_zaposlenog:
+        return "Nemate dozvolu za pristup ovoj obuci.", 403
+
+    if dodela.status == "zavrsena":
+        return "Ova obuka je već završena.", 403
+
+    obuka = db.session.get(Obuka, dodela.sifra_obuke)
+
+    return render_template(
+        "moja_obuka.html",
+        obuka=obuka,
+        dodela=dodela
+    )
+
+
+
+    if current_user.uloga != "zaposleni":
+      return "Nemate dozvolu za pristup ovoj stranici.", 403
+
+    dodela = db.session.get(DodelaObuke, sifra_dodele)
+
+    if dodela is None:
+      return "Dodela obuke nije pronađena.", 404
+
+    if dodela.sifra_zaposlenog != current_user.sifra_zaposlenog:
+      return "Nemate dozvolu za pristup ovoj obuci.", 403
+
+    if dodela.status == "zavrsena":
+      return "Ova obuka je već završena.", 403
+
+    obuka = db.session.get(Obuka, dodela.sifra_obuke)
+
+    return render_template(
+        "moja_obuka.html",
+        obuka=obuka,
+        dodela=dodela
+    )
+
+@app.route("/moja-obuka/<int:sifra_dodele>/test")
+@login_required
+def test_obuke(sifra_dodele):
+
+    if current_user.uloga != "zaposleni":
+        return "Nemate dozvolu za pristup ovoj stranici.", 403
+
+    # Pronalazimo dodelu obuke
+    dodela = db.session.get(DodelaObuke, sifra_dodele)
+
+    if dodela is None:
+        return "Dodela obuke nije pronađena.", 404
+
+    # Proveravamo da li obuka pripada prijavljenom zaposlenom
+    if dodela.sifra_zaposlenog != current_user.sifra_zaposlenog:
+        return "Nemate dozvolu za pristup ovoj obuci.", 403
+
+    if dodela.status == "zavrsena":
+        return "Ova obuka je već završena.", 403
+
+    # Učitavamo obuku
+    obuka = db.session.get(Obuka, dodela.sifra_obuke)
+
+    # Učitavamo pitanja za konkretnu obuku
+    pitanja = db.session.scalars(
+        db.select(Pitanje)
+        .where(Pitanje.sifra_obuke == obuka.sifra_obuke)
+        .order_by(Pitanje.sifra_pitanja.asc())
+    ).all()
+
+    return render_template(
+        "test_obuke.html",
+        obuka=obuka,
+        dodela=dodela,
+        pitanja=pitanja
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)

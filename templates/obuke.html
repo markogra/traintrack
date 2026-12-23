@@ -1,95 +1,116 @@
-
 {% extends "base.html" %}
 
 {% block title %}Obuke | TrainTrack{% endblock %}
 
 {% block content %}
 
-<h1>Upravljanje obukama</h1>
+<div class="trainings-page">
 
-{% with poruke = get_flashed_messages() %}
-    {% for poruka in poruke %}
-        <p>{{ poruka }}</p>
-    {% endfor %}
-{% endwith %}
+    <h1>Upravljanje obukama</h1>
+    <p class="trainings-description">
+        Kreiranje, pregled i upravljanje obukama zaposlenih.
+    </p>
 
-<hr>
-
-<h2>Kreiranje nove obuke</h2>
-
-<form method="POST" action="">
-
-    <label>Naziv obuke:</label>
-    <br>
-    <input type="text" name="naziv_obuke" maxlength="150" required>
-
-    <br><br>
-
-    <label>Opis obuke:</label>
-    <br>
-    <textarea name="opis" maxlength="500"></textarea>
-
-    <br><br>
-
-    <label>Tip obuke:</label>
-    <br>
-    <input type="text" name="tip_obuke" maxlength="50">
-
-    <br><br>
-
-    <label>Prolazni procenat:</label>
-    <br>
-    <input type="number" name="prolazni_procenat"
-           min="1" max="100" required>
-
-    <br><br>
-
-    <button type="submit">Kreiraj obuku</button>
-
-</form>
-
-<hr>
-
-<h2>Postojeće obuke</h2>
-
-<table border="1" cellpadding="8">
-
-    <thead>
-        <tr>
-            <th>Šifra</th>
-            <th>Naziv obuke</th>
-            <th>Opis</th>
-            <th>Tip obuke</th>
-            <th>Prolazni procenat</th>
-        </tr>
-    </thead>
-
-    <tbody>
-
-        {% for obuka in obuke %}
-
-        <tr>
-            <td>{{ obuka.sifra_obuke }}</td>
-            <td>
-                <a href="{{ url_for('detalji_obuke', sifra_obuke=obuka.sifra_obuke) }}">
-                    {{ obuka.naziv_obuke }}
-                </a>
-            </td>
-            <td>{{ obuka.opis or "-" }}</td>
-            <td>{{ obuka.tip_obuke or "-" }}</td>
-            <td>{{ obuka.prolazni_procenat }}%</td>
-        </tr>
-
-        {% else %}
-
-        <tr>
-            <td colspan="5">Trenutno nema kreiranih obuka.</td>
-        </tr>
-
+    {% with poruke = get_flashed_messages() %}
+        {% for poruka in poruke %}
+            <p class="success-message">{{ poruka }}</p>
         {% endfor %}
+    {% endwith %}
 
-    </tbody>
+    <section class="training-form-section">
 
-</table>
+        <h2>Kreiranje nove obuke</h2>
+
+        <form method="POST" action="" class="training-form">
+
+            <div class="training-field">
+                <label>Naziv obuke:</label>
+                <input type="text" name="naziv_obuke"
+                       maxlength="150" required>
+            </div>
+
+            <div class="training-field">
+                <label>Tip obuke:</label>
+                <input type="text" name="tip_obuke"
+                       maxlength="50">
+            </div>
+
+            <div class="training-field full-width">
+                <label>Opis obuke:</label>
+                <textarea name="opis" maxlength="500" rows="4"></textarea>
+            </div>
+
+            <div class="training-field">
+                <label>Prolazni procenat:</label>
+                <input type="number" name="prolazni_procenat"
+                       min="1" max="100" required>
+            </div>
+
+            <button type="submit" class="create-training-button">
+                + Kreiraj obuku
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="training-list-section">
+
+        <h2>Postojeće obuke</h2>
+
+        <div class="training-table-wrapper">
+
+            <table class="training-table">
+
+                <thead>
+                    <tr>
+                        <th>Šifra</th>
+                        <th>Naziv obuke</th>
+                        <th>Opis</th>
+                        <th>Tip obuke</th>
+                        <th>Prolazni procenat</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for obuka in obuke %}
+
+                    <tr>
+                        <td>{{ obuka.sifra_obuke }}</td>
+
+                        <td>
+                            <a class="training-link"
+                               href="{{ url_for('detalji_obuke', sifra_obuke=obuka.sifra_obuke) }}">
+                                {{ obuka.naziv_obuke }}
+                            </a>
+                        </td>
+
+                        <td>{{ obuka.opis or "-" }}</td>
+                        <td>{{ obuka.tip_obuke or "-" }}</td>
+                        <td>
+                            <span class="training-percentage">
+                                {{ obuka.prolazni_procenat }}%
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">Trenutno nema kreiranih obuka.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
 
 {% endblock %}

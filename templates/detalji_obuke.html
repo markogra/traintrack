@@ -1,37 +1,96 @@
 {% extends "base.html" %}
 
-{% block title %}Detalji obuke | TrainTrack{% endblock %}
+{% block title %}Detalji obuke{% endblock %}
 
 {% block content %}
 
-<h1>{{ obuka.naziv_obuke }}</h1>
+<div class="training-details-page">
 
-<p><strong>Opis:</strong> {{ obuka.opis or "-" }}</p>
-<p><strong>Tip:</strong> {{ obuka.tip_obuke or "-" }}</p>
-<p><strong>Prolazni procenat:</strong> {{ obuka.prolazni_procenat }}%</p>
+    <div class="training-header">
+        <h1>{{ obuka.naziv_obuke }}</h1>
+        <p>{{ obuka.opis }}</p>
 
-<hr>
+        <div class="training-info">
+            <span><strong>Tip obuke:</strong> {{ obuka.tip_obuke }}</span>
+            <span><strong>Prolazni procenat:</strong> {{ obuka.prolazni_procenat }}%</span>
+        </div>
+    </div>
 
-<h2>Materijali za obuku</h2>
+    <section class="details-section">
+        <h2>Materijali obuke</h2>
 
-{% if obuka.materijali %}
-    {% for materijal in obuka.materijali %}
-        <p>{{ materijal.naziv_materijala }}</p>
-    {% endfor %}
-{% else %}
-    <p>Još nema dodatih materijala.</p>
-{% endif %}
+        {% if obuka.materijali %}
+            <div class="materials-list">
+                {% for materijal in obuka.materijali %}
+                    <div class="material-item">
+                        <div>
+                            <strong>{{ materijal.naziv_materijala }}</strong>
+                            <span class="material-type">{{ materijal.tip_materijala }}</span>
+                        </div>
 
-<hr>
+                        <a href="{{ url_for('static', filename=materijal.putanja_fajla) }}"
+                           target="_blank" class="material-link">
+                            Otvori materijal →
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-message">Ova obuka još nema materijale.</p>
+        {% endif %}
+    </section>
 
-<h2>Pitanja za obuku</h2>
+    <section class="details-section">
+        <h2>Dodaj novi materijal</h2>
 
-{% if obuka.pitanja %}
-    {% for pitanje in obuka.pitanja %}
-        <p>{{ pitanje.tekst_pitanja }}</p>
-    {% endfor %}
-{% else %}
-    <p>Još nema dodatih pitanja.</p>
-{% endif %}
+        <form method="POST"
+              action="{{ url_for('dodaj_materijal', sifra_obuke=obuka.sifra_obuke) }}"
+              class="material-form">
+
+            <div class="material-field">
+                <label>Naziv materijala:</label>
+                <input type="text" name="naziv_materijala" required>
+            </div>
+
+            <div class="material-field">
+                <label>Izaberi fajl:</label>
+                <select name="fajl" required>
+                    <option value="">-- Izaberi fajl --</option>
+
+                    {% for fajl in dostupni_fajlovi %}
+                        <option value="{{ fajl }}">{{ fajl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="add-material-button">
+                + Dodaj materijal
+            </button>
+
+        </form>
+    </section>
+
+    <section class="details-section">
+        <h2>Pitanja obuke</h2>
+
+        {% if obuka.pitanja %}
+            <div class="questions-list">
+                {% for pitanje in obuka.pitanja %}
+                    <div class="question-item">
+                        <span class="question-number">Pitanje {{ loop.index }}</span>
+                        <p>{{ pitanje.tekst_pitanja }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-message">Ova obuka još nema pitanja.</p>
+        {% endif %}
+    </section>
+
+    <a href="{{ url_for('obuke') }}" class="back-link">
+        ← Nazad na obuke
+    </a>
+
+</div>
 
 {% endblock %}

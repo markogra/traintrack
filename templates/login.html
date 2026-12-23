@@ -1,15 +1,15 @@
 
 {% extends "base.html" %}
 
-{% block title %}Prijava | TrainTrack{% endblock %}
+{% block title %}Prijava TrainTrack{% endblock %}
 
 {% block content %}
 
-<h2>Prijava na TrainTrack</h2>
+<h2 class="login-title">Prijava na TrainTrack</h2>
 
-<form method="POST">
+<form method="POST" class="login-box">
 
-    <div>
+    <div class="login-field">
         <label for="korisnicko_ime">Korisničko ime:</label>
         <input
             type="text"
@@ -21,7 +21,7 @@
 
     <br>
 
-    <div>
+    <div class="login-field">
         <label for="lozinka">Lozinka:</label>
         <input
             type="password"
@@ -33,12 +33,12 @@
 
     <br>
 
-    <button type="submit">Prijavi se</button>
+    <button type="submit" class="login-button">Prijavi se</button>
 
 </form>
 
 {% if greska %}
-    <p style="color: red;">{{ greska }}</p>
+    <p class="login-error">{{ greska }}</p>
 {% endif %}
 
 {% endblock %}
