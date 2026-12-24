@@ -1,5 +1,5 @@
 # traintrack
-rainTrack – Sistem za upravljanje obukama zaposlenih
+trainTrack – Sistem za upravljanje obukama zaposlenih
 
 Opis projekta
 
